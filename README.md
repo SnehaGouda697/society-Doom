@@ -11,6 +11,29 @@ Society Doom is a society management dashboard with an Angular frontend and a Fa
 - Admin tools for monthly bill generation, meter readings, community points, and gym logs
 - SQLite database created at `backend/society_doom.db`
 
+## Screenshots
+
+### Login
+![Login](docs/screenshot/login.png)
+
+### Admin dashboard
+![Dashboard](docs/screenshot/Dashboard.png)
+
+### Properties
+![Properties](docs/screenshot/Properties.png)
+
+### Tenants
+![Tenants](docs/screenshot/Tenants.png)
+
+### Finance
+![Finance](docs/screenshot/Finance.png)
+
+### Maintenance
+![Maintenance](docs/screenshot/Maintance.png)
+
+### Settings
+![Settings](docs/screenshot/Settings.png)
+
 ## Requirements
 
 - Python 3.10 or newer
@@ -68,8 +91,8 @@ npm run build
 ```text
 backend/   FastAPI app, GraphQL schema, database models, and seed data
 frontend/  Angular app and Society Doom dashboard
+docs/      Screenshots used in this README
 ```
-
 
 ## Live demo
 
