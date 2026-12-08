@@ -9,7 +9,7 @@ Society Doom is a society management dashboard with an Angular frontend and a Fa
 - Property directory, tenant directory, and monthly finance ledger
 - Resident maintenance requests with admin status updates
 - Admin tools for monthly bill generation, meter readings, community points, and gym logs
-- SQLite database created at `backend/society_doom.db`
+- SQLite by default for local development; PostgreSQL is supported through `DATABASE_URL`
 
 ## Screenshots
 
@@ -47,15 +47,34 @@ Run these commands from the project root in PowerShell. Create and activate a vi
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install fastapi "uvicorn[standard]" "strawberry-graphql[fastapi]" sqlalchemy "python-jose[cryptography]" "passlib[bcrypt]" "bcrypt==4.0.1"
+python -m pip install -r requirements.txt
 ```
 
-Seed the demo accounts and sample society data, then start the API:
+By default, the backend uses `backend/society_doom.db`. To run PostgreSQL locally with Docker Compose, create an ignored `.env` file with a local, URL-safe password, then start the database:
 
 ```powershell
-python -m backend.seed
+$env:POSTGRES_PASSWORD = "choose-a-local-url-safe-password"
+$env:DATABASE_URL = "postgresql://society_doom:$($env:POSTGRES_PASSWORD)@127.0.0.1:5432/society_doom"
+@(
+    "POSTGRES_PASSWORD=$($env:POSTGRES_PASSWORD)"
+    "DATABASE_URL=$($env:DATABASE_URL)"
+) | Set-Content -Path .env -Encoding ascii
+docker compose up -d db
+```
+
+In a new terminal, load the saved URL with `$env:DATABASE_URL = (ConvertFrom-StringData ([IO.File]::ReadAllText(".env"))).DATABASE_URL`. To copy the existing SQLite data into PostgreSQL, run this once while `DATABASE_URL` is set. The migration refuses to copy into tables that already contain data; the SQLite file is left unchanged:
+
+```powershell
+python -m backend.migrate_sqlite_to_postgres
+```
+
+Then start the API in the same terminal:
+
+```powershell
 python -m uvicorn backend.main:app --reload --port 8000
 ```
+
+The Compose database stores data in a named volume and only publishes its port on localhost. Keep database credentials out of source control; configure the URL as an environment variable in your hosting provider.
 
 Keep this terminal open while using the app. The API health check is at <http://localhost:8000/health>; the GraphQL endpoint is at <http://localhost:8000/graphql>.
 

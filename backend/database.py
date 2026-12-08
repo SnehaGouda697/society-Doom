@@ -1,5 +1,6 @@
 """SQLite connection and SQLAlchemy setup for Society Doom."""
 
+import os
 from pathlib import Path
 
 from sqlalchemy import create_engine
@@ -10,10 +11,25 @@ class Base(DeclarativeBase):
     """Base class shared by all database models."""
 
 
-# Keep the database beside this file so commands work from any directory.
+# Keep the default local database beside this file so commands work from any directory.
 DATABASE_PATH = Path(__file__).resolve().parent / "society_doom.db"
-DATABASE_URL = f"sqlite:///{DATABASE_PATH.as_posix()}"
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+
+
+def get_database_url() -> str:
+    """Use a configured database URL, defaulting to the local SQLite database."""
+    database_url = os.getenv("DATABASE_URL")
+    if not database_url:
+        return f"sqlite:///{DATABASE_PATH.as_posix()}"
+    if database_url.startswith("postgres://"):
+        return "postgresql+psycopg://" + database_url.removeprefix("postgres://")
+    if database_url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + database_url.removeprefix("postgresql://")
+    return database_url
+
+
+DATABASE_URL = get_database_url()
+engine_options = {"connect_args": {"check_same_thread": False}} if DATABASE_URL.startswith("sqlite:") else {}
+engine = create_engine(DATABASE_URL, **engine_options)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 

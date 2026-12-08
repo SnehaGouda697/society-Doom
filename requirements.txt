@@ -2,6 +2,7 @@ fastapi
 uvicorn[standard]
 strawberry-graphql[fastapi]
 sqlalchemy
+psycopg[binary]>=3.1,<4
 python-jose[cryptography]
 passlib[bcrypt]
 bcrypt==4.0.1
